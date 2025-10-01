@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Greek Cypriot Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyprus: {
+                            blue: '#0055B7',
+                            orange: '#D2691E',
+                            gold: '#FFD700'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .quiz-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .option-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .correct-answer {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            animation: pulse 0.5s ease-in-out;
+        }
+        
+        .wrong-answer {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .category-badge {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-300">
+    <div class="container mx-auto px-4 py-6 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-4">
+                🇨🇾MyBigFatGreek CypriotQuiz! 🇨🇾
+            </h1>
+            <p class="text-lg text-gray-600 dark:text-gray-300 mb-6">
+                How well do you know Cyprus?
+            </p>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quizContainer" class="hidden">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Progress</span>
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300" id="progressText">1 / 100</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                    <div id="progressBar" class="bg-gradient-to-r from-cyprus-blue to-cyprus-orange h-3 rounded-full transition-all duration-300" style="width: 1%"></div>
+                </div>
+            </div>
+
+            <!-- Category Badge -->
+            <div class="mb-6">
+                <span id="categoryBadge" class="category-badge text-white px-4 py-2 rounded-full text-sm font-medium">
+                    🍽️ Food & Drink
+                </span>
+            </div>
+
+            <!-- Question Card -->
+            <div class="quiz-card rounded-xl p-8 mb-6 text-white shadow-xl">
+                <h2 id="questionText" class="text-xl md:text-2xl font-semibold mb-6 leading-relaxed">
+                    Loading question...
+                </h2>
+                
+                <!-- Options -->
+                <div id="optionsContainer" class="space-y-4">
+                    <!-- Options will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Score Display -->
+            <div class="text-center">
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
+                    <div class="text-2xl font-bold text-gray-800 dark:text-white mb-2">
+                        Score: <span id="scoreDisplay">0</span> / <span id="totalAnswered">0</span>
+                    </div>
+                    <div class="text-gray-600 dark:text-gray-400">
+                        <span id="percentageDisplay">0%</span> correct
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="text-center">
+            <div class="quiz-card rounded-xl p-12 text-white shadow-xl mb-8">
+                <h2 class="text-3xl font-bold mb-6">Ready to Test Your Cyprus Knowledge?</h2>
+                <p class="text-lg mb-8 opacity-90">
+                    From κολοκάσι to καφές, from Paphos to Famagusta, and from "Έλα ρε!" to wedding traditions - 
+                    this quiz covers everything that makes us Greek Cypriot! 🎉
+                </p>
+                <div class="grid md:grid-cols-3 gap-4 mb-8 text-sm">
+                    <div class="bg-white/20 rounded-lg p-4">
+                        <div class="text-2xl mb-2">🍽️</div>
+                        <div class="font-semibold">Food & Traditions</div>
+                    </div>
+                    <div class="bg-white/20 rounded-lg p-4">
+                        <div class="text-2xl mb-2">🗣️</div>
+                        <div class="font-semibold">Language & Dialect</div>
+                    </div>
+                    <div class="bg-white/20 rounded-lg p-4">
+                        <div class="text-2xl mb-2">🏛️</div>
+                        <div class="font-semibold">History & Culture</div>
+                    </div>
+                </div>
+                <button id="startQuiz" class="bg-white text-cyprus-blue px-8 py-4 rounded-full font-semibold text-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                    Start Quiz! 🚀
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="hidden text-center">
+            <div class="quiz-card rounded-xl p-12 text-white shadow-xl mb-8">
+                <div id="resultEmoji" class="text-6xl mb-4">🎉</div>
+                <h2 class="text-3xl font-bold mb-4">Quiz Complete!</h2>
+                <div class="text-2xl mb-6">
+                    Your Score: <span id="finalScore">0</span> / <span id="finalTotal">0</span>
+                </div>
+                <div class="text-xl mb-6">
+                    <span id="finalPercentage">0%</span> - <span id="resultMessage">Well done!</span>
+                </div>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button id="takeAnotherTest" class="bg-white text-cyprus-blue px-8 py-4 rounded-full font-semibold text-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Take Another Test 🚀
+                    </button>
+                    <button id="shareResults" class="bg-cyprus-orange text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-orange-600 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Share Results 📱
+                    </button>
+                    <button id="restartQuiz" class="bg-cyprus-blue text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Back to Home 🏠
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode setup
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Quiz data - 300 questions covering Greek Cypriot culture, humor, and knowledge
+        const quizData = [
+            // Food & Drink Category
+            {
+                category: "🍽️ Food & Drink",
+                question: "What's the main ingredient in κολοκάσι (kolokasi)?",
+                options: ["Sweet potato", "Taro root", "Turnip", "Beetroot"],
+                correct: 1,
+                explanation: "Kolokasi is made from taro root, a beloved traditional Cypriot dish!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What do Cypriots call the coffee foam on top of a καφές?",
+                options: ["Καϊμάκι", "Αφρός", "Κρέμα", "Γλύκισμα"],
+                correct: 0,
+                explanation: "The precious καϊμάκι (kaimaki) - the holy grail of Greek coffee!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "Which dessert means 'lady's navel' in Greek?",
+                options: ["Galaktoboureko", "Omphalós", "Diples", "Loukoumades"],
+                correct: 1,
+                explanation: "Omphalós literally means 'navel' - a sweet fried pastry!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What's the traditional Cypriot cheese made from goat and sheep milk?",
+                options: ["Feta", "Halloumi", "Kasseri", "Graviera"],
+                correct: 1,
+                explanation: "Halloumi - Cyprus's gift to the world! Perfect for grilling."
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What's inside traditional Cypriot λουκάνικα (loukanika)?",
+                options: ["Beef and herbs", "Pork and wine", "Lamb and garlic", "Chicken and spices"],
+                correct: 1,
+                explanation: "Cypriot sausages are made with pork and red wine - delicious!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What's the name for the traditional Cypriot breakfast spread?",
+                options: ["Μεζές", "Πρωινό", "Καφεκλείου", "Ταχίνι"],
+                correct: 0,
+                explanation: "Even breakfast becomes μεζές in Cyprus - variety is key!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "Which spirit is Cyprus famous for producing?",
+                options: ["Ouzo", "Zivania", "Mastika", "Raki"],
+                correct: 1,
+                explanation: "Zivania - the strongest spirit in the EU at 45-55% alcohol!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What's the main ingredient in αραβί?",
+                options: ["Rice", "Bulgur", "Lentils", "Chickpeas"],
+                correct: 2,
+                explanation: "Αραβί is a traditional lentil soup, perfect for winter!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What do you say before drinking coffee with friends?",
+                options: ["Γεια σας", "Καλή χώνεψη", "Στην υγειά μας", "Καλό καφέ"],
+                correct: 3,
+                explanation: "Καλό καφέ - wishing everyone a good coffee experience!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What's the traditional Easter bread called?",
+                options: ["Τσουρέκι", "Φλαούνα", "Αρτοκλασία", "Λαμπρόψωμο"],
+                correct: 0,
+                explanation: "Τσουρέκι - the sweet, braided Easter bread we all love!"
+            },
+
+            // Language & Dialect Category
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What does 'Έλα ρε!' mean in Cypriot?",
+                options: ["Come here!", "Go away!", "Really?/Come on!", "Be quiet!"],
+                correct: 2,
+                explanation: "Έλα ρε! - the most versatile expression in Cypriot Greek!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "How do Cypriots say 'a little bit'?",
+                options: ["Λίγο", "Τσιαι", "Μικρό", "Κάτι"],
+                correct: 1,
+                explanation: "Τσιαι - just a little bit, but we usually mean more!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What does 'γκόμενος/γκόμενη' mean?",
+                options: ["Friend", "Boyfriend/Girlfriend", "Neighbor", "Cousin"],
+                correct: 1,
+                explanation: "Your γκόμενος/γκόμενη - your significant other!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What's the Cypriot word for 'money'?",
+                options: ["Λεφτά", "Φράγκα", "Παράδες", "All of the above"],
+                correct: 3,
+                explanation: "We have many words for money - because we need it!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "How do you say 'What's up?' in Cypriot?",
+                options: ["Τι κάνεις;", "Πως πάει;", "Τι γίνεται;", "All of the above"],
+                correct: 3,
+                explanation: "So many ways to ask the same thing - we love to chat!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What does 'μαλάκα' mean when used affectionately?",
+                options: ["Idiot", "Buddy/Mate", "Stranger", "Enemy"],
+                correct: 1,
+                explanation: "Context is everything - μαλάκα can be endearing among friends!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What's the Cypriot way to say 'very'?",
+                options: ["Πολύ", "Πάρα", "Φουλ", "All of the above"],
+                correct: 3,
+                explanation: "Πάρα πολύ, φουλ, or just πολύ - we have options!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What does 'κάμε το' mean?",
+                options: ["Don't do it", "Do it", "Maybe do it", "Think about it"],
+                correct: 1,
+                explanation: "Κάμε το - just do it, the Cypriot way!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "How do Cypriots say 'cool' or 'awesome'?",
+                options: ["Γαμάτο", "Τέλειο", "Φουλ καλό", "All of the above"],
+                correct: 3,
+                explanation: "We have many ways to express how awesome something is!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What's 'τζιαι' in standard Greek?",
+                options: ["Και", "Ή", "Αλλά", "Γιατί"],
+                correct: 0,
+                explanation: "Τζιαι = και (and) - a classic Cypriot linguistic trait!"
+            },
+
+            // History & Politics Category
+            {
+                category: "🏛️ History & Politics",
+                question: "In which year did Cyprus gain independence?",
+                options: ["1959", "1960", "1961", "1963"],
+                correct: 1,
+                explanation: "1960 - Cyprus gained independence from British rule."
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "Who was the first President of Cyprus?",
+                options: ["Glafcos Clerides", "Archbishop Makarios III", "Tassos Papadopoulos", "George Vassiliou"],
+                correct: 1,
+                explanation: "Archbishop Makarios III - a towering figure in Cypriot history."
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "What happened in Cyprus in 1974?",
+                options: ["Independence", "Turkish invasion", "Earthquake", "EU membership"],
+                correct: 1,
+                explanation: "The Turkish invasion of 1974 - a defining moment in Cyprus history."
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "Which ancient kingdom was located in modern-day Paphos?",
+                options: ["Salamis", "Kition", "Paphos", "Amathus"],
+                correct: 2,
+                explanation: "The ancient kingdom of Paphos, rich in mythology and history."
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "When did Cyprus join the EU?",
+                options: ["2002", "2003", "2004", "2005"],
+                correct: 2,
+                explanation: "Cyprus joined the European Union in 2004."
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "What's the name of the UN buffer zone in Cyprus?",
+                options: ["Green Line", "Blue Zone", "Peace Zone", "Neutral Area"],
+                correct: 0,
+                explanation: "The Green Line - dividing the island since 1974."
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "Which goddess was born in Cyprus according to mythology?",
+                options: ["Athena", "Aphrodite", "Artemis", "Hera"],
+                correct: 1,
+                explanation: "Aphrodite, goddess of love and beauty, born from the sea foam near Paphos!"
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "What was Cyprus called during British rule?",
+                options: ["Cyprus Colony", "British Cyprus", "Crown Colony of Cyprus", "Cyprus Protectorate"],
+                correct: 2,
+                explanation: "The Crown Colony of Cyprus - under British administration."
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "When did Cyprus adopt the Euro?",
+                options: ["2006", "2007", "2008", "2009"],
+                correct: 2,
+                explanation: "Cyprus adopted the Euro in 2008, saying goodbye to the Cyprus Pound."
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "Which empire ruled Cyprus before the British?",
+                options: ["Byzantine", "Venetian", "Ottoman", "Roman"],
+                correct: 2,
+                explanation: "The Ottoman Empire ruled Cyprus from 1571 to 1878."
+            },
+
+            // Geography & Places Category
+            {
+                category: "🗺️ Geography & Places",
+                question: "What's the highest point in Cyprus?",
+                options: ["Mount Olympus", "Troodos Peak", "Mount Pentadaktylos", "Macheras Peak"],
+                correct: 0,
+                explanation: "Mount Olympus in the Troodos Mountains - our own Olympus!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "Which city is known as the 'City of Kings'?",
+                options: ["Limassol", "Paphos", "Larnaca", "Famagusta"],
+                correct: 1,
+                explanation: "Paphos - the city of kings and ancient kingdoms."
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "What's the main airport in southern Cyprus?",
+                options: ["Paphos Airport", "Larnaca Airport", "Limassol Airport", "Nicosia Airport"],
+                correct: 1,
+                explanation: "Larnaca International Airport - our main gateway to the world."
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "Which beach is famous for turtle nesting?",
+                options: ["Nissi Beach", "Coral Bay", "Lara Beach", "Mackenzie Beach"],
+                correct: 2,
+                explanation: "Lara Beach - where sea turtles come to nest!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "What's the old town of Nicosia called?",
+                options: ["Laiki Geitonia", "Pano Lefkosia", "Old Nicosia", "Historic Center"],
+                correct: 0,
+                explanation: "Laiki Geitonia - the charming old town of Nicosia."
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "Which village is famous for its lace-making?",
+                options: ["Omodos", "Lefkara", "Kakopetria", "Platres"],
+                correct: 1,
+                explanation: "Lefkara - renowned for its beautiful traditional lace!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "What's the wine region of Cyprus called?",
+                options: ["Limassol Hills", "Troodos Mountains", "Krasochoria", "Paphos Region"],
+                correct: 2,
+                explanation: "Krasochoria - literally 'wine villages' - where our best wines come from!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "Which forest is popular for weekend trips?",
+                options: ["Athalassa", "Troodos", "Paphos Forest", "Rizoelia"],
+                correct: 1,
+                explanation: "Troodos - our mountain escape for cooler weather and nature!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "What's Ayia Napa famous for?",
+                options: ["Ancient ruins", "Nightlife and beaches", "Wine production", "Traditional crafts"],
+                correct: 1,
+                explanation: "Ayia Napa - the party capital with beautiful beaches!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "Which district has the most villages?",
+                options: ["Nicosia", "Limassol", "Paphos", "Larnaca"],
+                correct: 0,
+                explanation: "Nicosia district has the most villages in Cyprus."
+            },
+
+            // Traditions & Culture Category
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What do Cypriots traditionally break at weddings?",
+                options: ["Glasses", "Plates", "Rice", "Flowers"],
+                correct: 1,
+                explanation: "Breaking plates for good luck - and making a lot of noise!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What's the traditional dance performed at celebrations?",
+                options: ["Syrtaki", "Kalamatiano", "Sousta", "Zeibekiko"],
+                correct: 2,
+                explanation: "Sousta - the energetic Cypriot folk dance we all love!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "When is 'Κατακλυσμός' celebrated?",
+                options: ["Christmas", "Easter", "50 days after Easter", "New Year"],
+                correct: 2,
+                explanation: "Kataklysmos - the festival of the flood, 50 days after Easter!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What's the traditional Cypriot wedding dessert?",
+                options: ["Baklava", "Kourabies", "Koufeta", "Galaktoboureko"],
+                correct: 2,
+                explanation: "Koufeta - the sugar-coated almonds symbolizing the bittersweet of life!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What do we call the pre-wedding celebration?",
+                options: ["Bachelor party", "Κρεβατόστρωμα", "Engagement", "Rehearsal"],
+                correct: 1,
+                explanation: "Κρεβατόστρωμα - the bed-making ceremony with rose petals and coins!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What's traditionally thrown at Cypriot celebrations?",
+                options: ["Confetti", "Rice and rose petals", "Flowers", "Coins"],
+                correct: 1,
+                explanation: "Rice and rose petals - for prosperity and beauty!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "When do Cypriots traditionally visit cemeteries?",
+                options: ["Easter", "Christmas", "Ψυχοσάββατο", "Name days"],
+                correct: 2,
+                explanation: "Ψυχοσάββατο - Soul Saturday, when we remember our departed loved ones."
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What's the traditional New Year's dessert?",
+                options: ["Vasilopita", "Diples", "Baklava", "Galaktoboureko"],
+                correct: 0,
+                explanation: "Vasilopita - Saint Basil's cake with the hidden coin!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What do godparents traditionally give at baptisms?",
+                options: ["Money", "Cross and chain", "Clothes", "All of the above"],
+                correct: 3,
+                explanation: "Godparents traditionally provide everything for the baptism!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What's the traditional greeting on name days?",
+                options: ["Happy birthday", "Χρόνια πολλά", "Congratulations", "Good wishes"],
+                correct: 1,
+                explanation: "Χρόνια πολλά - many years! Name days are often bigger than birthdays!"
+            },
+
+            // Daily Life & Humor Category
+            {
+                category: "😄 Daily Life & Humor",
+                question: "What time do Cypriots typically have dinner?",
+                options: ["6 PM", "7 PM", "8-9 PM", "10 PM"],
+                correct: 2,
+                explanation: "8-9 PM or later - we eat dinner fashionably late!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "What's every Cypriot mother's biggest fear?",
+                options: ["Rain", "Draft/ρεύμα", "Loud music", "Late dinners"],
+                correct: 1,
+                explanation: "Ρεύμα (draft) - the invisible enemy that causes all illnesses!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "How long does a 'quick coffee' usually last?",
+                options: ["30 minutes", "1 hour", "2-3 hours", "All day"],
+                correct: 2,
+                explanation: "There's no such thing as a quick coffee in Cyprus!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "What do Cypriots do when they're 'just passing by'?",
+                options: ["Wave and leave", "Stop for coffee", "Stay for dinner", "Both B and C"],
+                correct: 3,
+                explanation: "Just passing by always turns into coffee, then dinner!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "How many people show up to a Cypriot BBQ for '10 people'?",
+                options: ["Exactly 10", "15", "25", "The whole neighborhood"],
+                correct: 3,
+                explanation: "Planning for 10 means feeding the whole neighborhood!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "What's the most popular weekend activity?",
+                options: ["Shopping", "Beach", "Coffee and μεζές", "Gardening"],
+                correct: 2,
+                explanation: "Coffee and μεζές - the foundation of Cypriot social life!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "How do Cypriots give directions?",
+                options: ["Street names", "GPS coordinates", "Landmarks and relatives", "Compass directions"],
+                correct: 2,
+                explanation: "Next to where Andreas' cousin used to live, by the old tree!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "What happens when two Cypriots meet abroad?",
+                options: ["Polite hello", "Quick chat", "Instant best friends", "They ignore each other"],
+                correct: 2,
+                explanation: "Instant bonding over shared Cypriot experiences!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "How many layers do Cypriot mothers make you wear in winter?",
+                options: ["1-2", "3-4", "5-6", "Until you can't move"],
+                correct: 3,
+                explanation: "Layer after layer until you look like a walking closet!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "What's the Cypriot solution to everything?",
+                options: ["Call a professional", "Google it", "Ask the neighbor", "Coffee and discussion"],
+                correct: 3,
+                explanation: "Everything can be solved over coffee with enough discussion!"
+            },
+
+            // Music & Entertainment Category
+            {
+                category: "🎵 Music & Entertainment",
+                question: "Who's known as the 'Voice of Cyprus'?",
+                options: ["Anna Vissi", "Michalis Hatzigiannis", "Evridiki", "Sakis Rouvas"],
+                correct: 1,
+                explanation: "Michalis Hatzigiannis - our beloved international star!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "Which instrument is traditional in Cypriot folk music?",
+                options: ["Bouzouki", "Violin", "Flute", "All of the above"],
+                correct: 3,
+                explanation: "All these instruments create the beautiful sounds of Cypriot folk music!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "What's Cyprus's best Eurovision result?",
+                options: ["Winner", "2nd place", "3rd place", "5th place"],
+                correct: 3,
+                explanation: "Our best Eurovision result was 5th place with Anna Vissi!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "Which TV show format is most popular in Cyprus?",
+                options: ["Game shows", "Reality TV", "Greek series", "News"],
+                correct: 2,
+                explanation: "Greek series rule our TV screens and hearts!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "What's the most popular music genre at Cypriot weddings?",
+                options: ["Pop", "Traditional folk", "Mix of everything", "International hits"],
+                correct: 2,
+                explanation: "From folk to pop to international hits - variety is key!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "Which radio station plays the most Greek music?",
+                options: ["Radio Proto", "ANT1 Radio", "Super FM", "All play Greek music"],
+                correct: 3,
+                explanation: "Greek music dominates our airwaves across all stations!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "What's the traditional song at midnight New Year's?",
+                options: ["Auld Lang Syne", "Πρωτοχρονιά", "Greek national anthem", "Whatever's playing"],
+                correct: 1,
+                explanation: "Πρωτοχρονιά - our traditional New Year's song!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "Which artist represents modern Cypriot success internationally?",
+                options: ["Hovig", "Minus One", "Tamta", "All of the above"],
+                correct: 3,
+                explanation: "All have represented Cyprus on international stages!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "What's always played at the end of Cypriot parties?",
+                options: ["Slow songs", "Traditional folk", "International hits", "Depends on the DJ"],
+                correct: 0,
+                explanation: "Slow songs to end the night romantically!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "Which type of event always has live music?",
+                options: ["Weddings", "Baptisms", "Village festivals", "All of the above"],
+                correct: 3,
+                explanation: "Live music is essential at all our celebrations!"
+            },
+
+            // Weather & Seasons Category
+            {
+                category: "☀️ Weather & Seasons",
+                question: "How many days of sunshine does Cyprus get per year?",
+                options: ["250", "300", "330", "365"],
+                correct: 2,
+                explanation: "About 330 days of sunshine - no wonder we're always happy!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "What do Cypriots do when it rains?",
+                options: ["Stay inside", "Celebrate", "Complain", "Take photos"],
+                correct: 1,
+                explanation: "Rain is cause for celebration - finally, free water!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "When do Cypriots start saying it's cold?",
+                options: ["Below 0°C", "Below 10°C", "Below 20°C", "Below 25°C"],
+                correct: 2,
+                explanation: "Below 20°C and we're already wearing coats!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "What's the best season for hiking in Cyprus?",
+                options: ["Summer", "Winter", "Spring", "Autumn"],
+                correct: 1,
+                explanation: "Winter hiking when the weather is perfect and nature is green!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "When does beach season start?",
+                options: ["March", "April", "May", "It never ends"],
+                correct: 3,
+                explanation: "Some brave souls swim year-round in Cyprus!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "What's the most comfortable temperature for Cypriots?",
+                options: ["20-25°C", "25-30°C", "30-35°C", "Above 35°C"],
+                correct: 1,
+                explanation: "25-30°C is our comfort zone - perfect for everything!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "How do Cypriots react to snow in Troodos?",
+                options: ["Stay home", "Drive up to see it", "Ignore it", "Complain about cold"],
+                correct: 1,
+                explanation: "Everyone drives up to Troodos to see the magical snow!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "What's the wind that brings dust from Africa called?",
+                options: ["Sirocco", "Meltemi", "Scirocco", "Sahara wind"],
+                correct: 0,
+                explanation: "The Sirocco brings that lovely African dust to our cars!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "When do Cypriots complain about the heat?",
+                options: ["Above 30°C", "Above 35°C", "Above 40°C", "Never - we love heat"],
+                correct: 2,
+                explanation: "Above 40°C even we admit it's getting a bit warm!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "What's the perfect weather for a Cypriot BBQ?",
+                options: ["Sunny and hot", "Mild and breezy", "Any weather", "Cloudy"],
+                correct: 2,
+                explanation: "Any weather is BBQ weather in Cyprus!"
+            },
+
+            // Family & Relationships Category
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "How often do Cypriot families typically gather?",
+                options: ["Monthly", "Weekly", "Every few days", "Daily for coffee"],
+                correct: 2,
+                explanation: "Family gatherings happen constantly - we can't stay away!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "Who makes the major decisions in traditional Cypriot families?",
+                options: ["Father", "Mother", "Γιαγιά (Grandmother)", "Everyone argues until agreement"],
+                correct: 2,
+                explanation: "Γιαγιά has the final say - experience and wisdom rule!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "What age do Cypriots typically move out?",
+                options: ["18", "21", "25", "When they get married"],
+                correct: 3,
+                explanation: "Why move out when μαμά cooks the best food?"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "How long do Cypriot engagements typically last?",
+                options: ["6 months", "1 year", "2-3 years", "Until the perfect venue is found"],
+                correct: 3,
+                explanation: "Engagements last until every detail is perfectly planned!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "What's the most important quality in a Cypriot partner?",
+                options: ["Good looks", "Money", "Family approval", "Good cooking skills"],
+                correct: 2,
+                explanation: "Family approval is crucial - they'll be part of the family forever!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "How do Cypriot parents react to their children dating?",
+                options: ["Supportive", "Curious", "Overprotective", "Want to meet them immediately"],
+                correct: 3,
+                explanation: "Bring them over for dinner - we need to investigate... I mean, meet them!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "What's expected at every family gathering?",
+                options: ["Gifts", "Good behavior", "Eating everything offered", "Staying for hours"],
+                correct: 2,
+                explanation: "You must eat everything or face the wrath of the family cook!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "How do Cypriot grandparents spoil their grandchildren?",
+                options: ["Money", "Food", "Unlimited privileges", "All of the above"],
+                correct: 3,
+                explanation: "Grandchildren can do no wrong and get everything they want!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "What's the biggest family scandal?",
+                options: ["Divorce", "Not attending a wedding", "Marrying a foreigner", "Not having children"],
+                correct: 1,
+                explanation: "Missing a family wedding is unforgivable - everyone will talk!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "How many people know your business in a Cypriot family?",
+                options: ["Immediate family", "Extended family", "The whole village", "Everyone in Cyprus"],
+                correct: 2,
+                explanation: "Privacy doesn't exist - the whole village knows everything!"
+            },
+
+            // Business & Work Category
+            {
+                category: "💼 Business & Work",
+                question: "What time do most offices close for lunch?",
+                options: ["12:00", "12:30", "1:00", "Varies by season"],
+                correct: 3,
+                explanation: "Summer hours vs winter hours - we adapt to the weather!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "How long is the typical lunch break?",
+                options: ["30 minutes", "1 hour", "1.5-2 hours", "Until you're ready to work"],
+                correct: 2,
+                explanation: "Lunch is serious business - no rushing allowed!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "What's the most common small business in Cyprus?",
+                options: ["Restaurants", "Mini markets", "Hair salons", "Coffee shops"],
+                correct: 3,
+                explanation: "Coffee shops everywhere - we need our caffeine fix!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "How do Cypriots typically find jobs?",
+                options: ["Online applications", "Recruitment agencies", "Connections/μέσον", "All of the above"],
+                correct: 2,
+                explanation: "It's all about who you know - connections matter!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "What's considered arriving 'on time' for a meeting?",
+                options: ["Exactly on time", "5 minutes late", "10-15 minutes late", "Eventually"],
+                correct: 2,
+                explanation: "Cypriot time is a bit more flexible than clock time!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "How do business deals typically end?",
+                options: ["Handshake", "Contract signing", "Coffee and discussion", "Family dinner"],
+                correct: 2,
+                explanation: "Every business deal deserves proper coffee and conversation!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "What's the busiest shopping day?",
+                options: ["Friday", "Saturday", "Sunday", "Depends on payroll"],
+                correct: 1,
+                explanation: "Saturday shopping is a national pastime!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "How do Cypriots dress for work?",
+                options: ["Very formal", "Business casual", "Depends on the weather", "Fashion first"],
+                correct: 2,
+                explanation: "When it's 40°C, comfort trumps formality!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "What's the most important business skill?",
+                options: ["Education", "Experience", "Relationship building", "Computer skills"],
+                correct: 2,
+                explanation: "Relationships are everything in Cypriot business!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "How do Cypriots network?",
+                options: ["Professional events", "Coffee meetings", "Family connections", "All of the above"],
+                correct: 3,
+                explanation: "Every social situation is a networking opportunity!"
+            },
+
+            // Additional 100 Questions - More Food & Drink
+            {
+                category: "🍽️ Food & Drink",
+                question: "What's the traditional filling for κολοκυθοκεφτέδες?",
+                options: ["Potato", "Zucchini", "Eggplant", "Carrot"],
+                correct: 1,
+                explanation: "Zucchini fritters - a summer favorite!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What do you eat with your hands at a Cypriot table?",
+                options: ["Everything", "Nothing", "Only bread", "Only appetizers"],
+                correct: 2,
+                explanation: "Proper table manners - always use utensils!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What's the secret ingredient in μαγιρίτσα?",
+                options: ["Lamb liver", "Rice", "Avgolemono", "All of the above"],
+                correct: 3,
+                explanation: "The Easter soup with all the traditional ingredients!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "How do you properly drink Commandaria wine?",
+                options: ["Chilled", "Room temperature", "Warmed", "As a dessert wine"],
+                correct: 3,
+                explanation: "Commandaria - the world's oldest named wine, perfect with dessert!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What's traditionally served at midnight on New Year's Eve?",
+                options: ["Champagne", "Γουρουνόπουλο", "Βασιλόπιτα", "Κοτόπουλο"],
+                correct: 2,
+                explanation: "Vasilopita with the lucky coin for the new year!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What's the main difference between Cypriot and Greek dolmades?",
+                options: ["Rice type", "Meat addition", "Spice blend", "Leaf preparation"],
+                correct: 2,
+                explanation: "Cypriot dolmades often include meat along with rice!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What do Cypriots put in their φακές (lentils)?",
+                options: ["Only vegetables", "Sausage", "Χαλλούμι", "Avgolemono"],
+                correct: 1,
+                explanation: "Lentils with sausage - hearty and delicious!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "When is φλαούνα traditionally eaten?",
+                options: ["Christmas", "Easter", "Weddings", "Name days"],
+                correct: 1,
+                explanation: "Flaouna - the Easter cheese pastry we wait all year for!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What's the proper way to eat σουβλάκι?",
+                options: ["With fork and knife", "With hands", "Wrapped in pita", "All are acceptable"],
+                correct: 3,
+                explanation: "Souvlaki can be enjoyed any way you prefer!"
+            },
+            {
+                category: "🍽️ Food & Drink",
+                question: "What makes Cypriot ψητό different from Greek versions?",
+                options: ["Cooking method", "Spice blend", "Potato preparation", "All of the above"],
+                correct: 3,
+                explanation: "Our psito has its own unique Cypriot twist!"
+            },
+
+            // More Language & Dialect
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What does 'ατζάμης' mean?",
+                options: ["Unlucky person", "Stubborn person", "Smart person", "Funny person"],
+                correct: 0,
+                explanation: "Atzamis - someone who's always unlucky!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "How do you say 'I'm leaving' in Cypriot?",
+                options: ["Φεύγω", "Σηκώνομαι", "Πάω", "All of the above"],
+                correct: 3,
+                explanation: "We have many ways to say we're leaving!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What does 'κουτσός' refer to?",
+                options: ["Short person", "Lame/limping", "Funny person", "Old person"],
+                correct: 1,
+                explanation: "Koutsos - someone who limps or is lame."
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "How do Cypriots say 'of course'?",
+                options: ["Φυσικά", "Βεβαίως", "Μα τι;", "Ασφαλώς"],
+                correct: 2,
+                explanation: "Ma ti? - our casual way of saying 'of course!'"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What does 'γλεντάω' mean?",
+                options: ["I work", "I party/have fun", "I eat", "I sleep"],
+                correct: 1,
+                explanation: "Glentao - to party and have a great time!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "How do you express surprise in Cypriot?",
+                options: ["Ρε συ!", "Αμάν!", "Τι λες!", "All of the above"],
+                correct: 3,
+                explanation: "So many ways to express our surprise and emotions!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What does 'ξεφτίλα' mean?",
+                options: ["Beautiful", "Embarrassing/shameful", "Expensive", "Funny"],
+                correct: 1,
+                explanation: "Xeftila - something embarrassing or shameful!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "How do Cypriots say 'be careful'?",
+                options: ["Πρόσεχε", "Βλέπε", "Φυλάγου", "All of the above"],
+                correct: 3,
+                explanation: "Different ways to tell someone to be careful!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What's the Cypriot word for 'grandmother'?",
+                options: ["Γιαγιά", "Νόνα", "Μάμμα", "All are used"],
+                correct: 3,
+                explanation: "We have several loving terms for grandmother!"
+            },
+            {
+                category: "🗣️ Language & Dialect",
+                question: "What does 'κανάκιας' mean?",
+                options: ["Greek person", "Silly person", "Smart person", "Foreign person"],
+                correct: 0,
+                explanation: "Kanakias - referring to Greeks from Greece."
+            },
+
+            // More History & Culture
+            {
+                category: "🏛️ History & Politics",
+                question: "Which Cypriot became UN Secretary-General?",
+                options: ["Glafcos Clerides", "George Vassiliou", "Boutros Boutros-Ghali", "None"],
+                correct: 3,
+                explanation: "No Cypriot has held this position yet!"
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "What's the name of Cyprus's national anthem?",
+                options: ["Cypriot Anthem", "Ímnos is tin Eleftherían", "Cyprus March", "Island Song"],
+                correct: 1,
+                explanation: "We share the same anthem as Greece - Hymn to Freedom!"
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "Which empire brought coffee to Cyprus?",
+                options: ["Roman", "Byzantine", "Ottoman", "British"],
+                correct: 2,
+                explanation: "The Ottomans introduced our beloved coffee culture!"
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "What was the capital of ancient Cyprus?",
+                options: ["Nicosia", "Salamis", "Paphos", "There wasn't one"],
+                correct: 3,
+                explanation: "Ancient Cyprus had multiple kingdoms, no single capital!"
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "Which saint is the patron of Cyprus?",
+                options: ["Saint Paul", "Saint Barnabas", "Saint Andrew", "Saint Nicholas"],
+                correct: 1,
+                explanation: "Saint Barnabas - our beloved patron saint!"
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "What happened in Cyprus in 1878?",
+                options: ["Ottoman rule ended", "British administration began", "Congress of Berlin", "All of the above"],
+                correct: 3,
+                explanation: "1878 marked the beginning of British administration!"
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "Which crusader king died in Cyprus?",
+                options: ["Richard the Lionheart", "Frederick Barbarossa", "Louis VII", "None"],
+                correct: 3,
+                explanation: "Richard the Lionheart conquered Cyprus but didn't die there!"
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "What's the oldest wine in the world still in production?",
+                options: ["Commandaria", "Madeira", "Port", "Sherry"],
+                correct: 0,
+                explanation: "Commandaria - produced in Cyprus for over 800 years!"
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "Which civilization first brought grapes to Cyprus?",
+                options: ["Greeks", "Romans", "Phoenicians", "Assyrians"],
+                correct: 2,
+                explanation: "The Phoenicians introduced viticulture to Cyprus!"
+            },
+            {
+                category: "🏛️ History & Politics",
+                question: "What does EOKA stand for?",
+                options: ["National Organization", "Greek Cypriot Fighters", "Ethniki Organosis Kyprion Agoniston", "Freedom Movement"],
+                correct: 2,
+                explanation: "EOKA - the National Organization of Cypriot Fighters!"
+            },
+
+            // More Geography & Places
+            {
+                category: "🗺️ Geography & Places",
+                question: "Which village claims to have the best κλέφτικο?",
+                options: ["Every village", "Pissouri", "Omodos", "Kakopetria"],
+                correct: 0,
+                explanation: "Every village claims theirs is the best kleftiko!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "What's special about Petra tou Romiou?",
+                options: ["Birthplace of Aphrodite", "Ancient ruins", "Best swimming", "Fishing village"],
+                correct: 0,
+                explanation: "The legendary birthplace of Aphrodite!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "Which area has the most vineyards?",
+                options: ["Troodos foothills", "Paphos district", "Limassol district", "All are wine regions"],
+                correct: 3,
+                explanation: "Wine is produced across multiple regions in Cyprus!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "What's the longest river in Cyprus?",
+                options: ["Pedieos", "Kouris", "Ezousas", "They're all dry in summer"],
+                correct: 3,
+                explanation: "Our rivers are seasonal - dry in summer!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "Which village is famous for pottery?",
+                options: ["Foini", "Kornos", "Both", "Neither"],
+                correct: 2,
+                explanation: "Both Foini and Kornos are renowned for pottery!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "What's the nickname for Ayia Napa?",
+                options: ["Party Capital", "Ibiza of Cyprus", "Club Central", "All of the above"],
+                correct: 3,
+                explanation: "Ayia Napa has earned all these party nicknames!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "Which monastery is built inside a mountain?",
+                options: ["Kykkos", "Macheras", "Trooditissa", "Chrysorrogiatissa"],
+                correct: 1,
+                explanation: "Macheras Monastery is built into the mountainside!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "What's special about Choirokoitia?",
+                options: ["Neolithic settlement", "UNESCO site", "Archaeological importance", "All of the above"],
+                correct: 3,
+                explanation: "Choirokoitia - one of the most important prehistoric sites!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "Which dam is the largest in Cyprus?",
+                options: ["Kouris", "Asprokremmos", "Evretou", "Kalavasos"],
+                correct: 0,
+                explanation: "Kouris Dam - our largest water reservoir!"
+            },
+            {
+                category: "🗺️ Geography & Places",
+                question: "What's the old name for Larnaca?",
+                options: ["Kition", "Salamis", "Citium", "Both A and C"],
+                correct: 3,
+                explanation: "Larnaca was ancient Kition/Citium!"
+            },
+
+            // More Traditions & Culture
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What's thrown at Cypriot New Year celebrations?",
+                options: ["Confetti", "Pomegranate", "Rice", "Coins"],
+                correct: 1,
+                explanation: "Smashing a pomegranate for luck and prosperity!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "When do Cypriots traditionally dance 'Kalamatiano'?",
+                options: ["Weddings only", "All celebrations", "Festivals only", "Name days only"],
+                correct: 1,
+                explanation: "Kalamatiano is danced at all our celebrations!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What's the traditional gift for godchildren?",
+                options: ["Money", "Gold jewelry", "Clothes", "All of the above"],
+                correct: 3,
+                explanation: "Godparents traditionally give generously!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "How many times do church bells ring for the dead?",
+                options: ["3 times", "7 times", "Depends on age", "Continuously"],
+                correct: 2,
+                explanation: "The number of rings often corresponds to the age!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What's traditionally buried with olive tree planting?",
+                options: ["Coins", "Photos", "Holy water", "Nothing special"],
+                correct: 0,
+                explanation: "Coins are buried for prosperity and good fortune!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "When is 'Anthestiria' celebrated?",
+                options: ["Spring", "Summer", "Autumn", "Winter"],
+                correct: 0,
+                explanation: "Anthestiria - the spring flower festival!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What's the traditional Easter greeting?",
+                options: ["Happy Easter", "Χριστός Ανέστη", "Καλή Ανάσταση", "Both B and C"],
+                correct: 3,
+                explanation: "Both greetings are used for Easter!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "How long do Cypriot wedding celebrations last?",
+                options: ["One day", "Two days", "Three days", "Until everyone goes home"],
+                correct: 3,
+                explanation: "Cypriot weddings last until the last person leaves!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "What's traditionally worn by Cypriot brides?",
+                options: ["White dress only", "Family jewelry", "Stefana crowns", "All of the above"],
+                correct: 3,
+                explanation: "Traditional Cypriot brides wear all these elements!"
+            },
+            {
+                category: "🎭 Traditions & Culture",
+                question: "When do Cypriots exchange gifts?",
+                options: ["Christmas only", "New Year's Day", "Saint Basil's Day", "All of the above"],
+                correct: 3,
+                explanation: "Gift-giving happens throughout the holiday season!"
+            },
+
+            // More Daily Life & Humor
+            {
+                category: "😄 Daily Life & Humor",
+                question: "How do Cypriots park their cars?",
+                options: ["In designated spots", "Wherever there's space", "Creatively", "All of the above"],
+                correct: 2,
+                explanation: "Cypriot parking is an art form of creativity!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "What's the first thing Cypriots do when visiting someone?",
+                options: ["Knock", "Call first", "Check for coffee", "Comment on the house"],
+                correct: 1,
+                explanation: "Always call first - unexpected visits are for emergencies!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "How do Cypriots measure distance?",
+                options: ["Kilometers", "Minutes driving", "Coffee stops", "How many cigarettes"],
+                correct: 1,
+                explanation: "Everything is measured in driving time!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "What's every Cypriot's backup plan?",
+                options: ["Savings account", "Family business", "Emigration", "Government job"],
+                correct: 1,
+                explanation: "The family business is always there as backup!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "How do Cypriots react to tourists?",
+                options: ["Ignore them", "Help enthusiastically", "Complain about crowds", "Both B and C"],
+                correct: 3,
+                explanation: "We love helping tourists but complain about the crowds!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "What's the most dangerous thing in Cyprus?",
+                options: ["Traffic", "Yiayia with a wooden spoon", "Running out of coffee", "All equally dangerous"],
+                correct: 3,
+                explanation: "All three are serious threats to Cypriot wellbeing!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "How many people does it take to change a light bulb in Cyprus?",
+                options: ["One", "Two", "The whole family", "Plus the neighbors"],
+                correct: 3,
+                explanation: "Plus the neighbors for consultation and supervision!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "What's the Cypriot approach to DIY?",
+                options: ["Call a professional", "Ask the neighbor", "YouTube tutorial", "All of the above"],
+                correct: 3,
+                explanation: "We try everything before admitting defeat!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "How do Cypriots choose a restaurant?",
+                options: ["Reviews", "Price", "Where locals eat", "Family recommendations"],
+                correct: 3,
+                explanation: "Family recommendations are the most trusted reviews!"
+            },
+            {
+                category: "😄 Daily Life & Humor",
+                question: "What's the longest a Cypriot has gone without gossiping?",
+                options: ["24 hours", "12 hours", "6 hours", "It's physically impossible"],
+                correct: 3,
+                explanation: "Gossiping is essential for Cypriot mental health!"
+            },
+
+            // More Music & Entertainment
+            {
+                category: "🎵 Music & Entertainment",
+                question: "What's played at every Cypriot birthday party?",
+                options: ["Na Zisis", "Happy Birthday", "Both", "Depends on age"],
+                correct: 2,
+                explanation: "Both versions are essential for proper celebration!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "Which dance is mandatory at village festivals?",
+                options: ["Zeibekiko", "Kalamatiano", "Sousta", "All of them"],
+                correct: 3,
+                explanation: "Village festivals feature all traditional dances!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "How long do Cypriot parties typically last?",
+                options: ["Until midnight", "Until 3 AM", "Until sunrise", "Until someone calls the police"],
+                correct: 2,
+                explanation: "Sunrise parties are a Cypriot specialty!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "What's the most requested song at Cypriot weddings?",
+                options: ["Zorba's Dance", "Misirlou", "O Gambrotos", "Changes every year"],
+                correct: 3,
+                explanation: "Wedding music trends change but classics remain!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "How do Cypriots dance to fast songs?",
+                options: ["Very energetically", "In large groups", "With lots of shouting", "All of the above"],
+                correct: 3,
+                explanation: "Fast songs bring out maximum Cypriot energy!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "What instrument does every Cypriot claim they can play?",
+                options: ["Guitar", "Bouzouki", "Piano", "All of the above"],
+                correct: 3,
+                explanation: "Everyone's a musician after a few drinks!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "When do Cypriots sing the loudest?",
+                options: ["In church", "At football matches", "In the car", "All equally loud"],
+                correct: 2,
+                explanation: "Car singing is when we really let loose!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "What's the unofficial anthem of Cypriot summers?",
+                options: ["Any beach song", "Greek hits", "International pop", "Whatever's playing everywhere"],
+                correct: 3,
+                explanation: "Summer anthems are determined by radio repetition!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "How do Cypriots choose karaoke songs?",
+                options: ["What they know", "What sounds impressive", "What everyone can sing along", "All factors matter"],
+                correct: 3,
+                explanation: "Karaoke success depends on crowd participation!"
+            },
+            {
+                category: "🎵 Music & Entertainment",
+                question: "What's the most emotional moment at Cypriot concerts?",
+                options: ["The ballads", "Encore", "When everyone sings together", "When they play local favorites"],
+                correct: 2,
+                explanation: "Mass singing creates the most emotional moments!"
+            },
+
+            // More Weather & Seasons
+            {
+                category: "☀️ Weather & Seasons",
+                question: "How do Cypriots dress in 15°C weather?",
+                options: ["Light jacket", "Winter coat", "Full winter gear", "Like it's Antarctica"],
+                correct: 3,
+                explanation: "15°C requires Arctic expedition preparation!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "What's the biggest weather complaint in Cyprus?",
+                options: ["Too hot", "Too cold", "Too dry", "Not enough variety"],
+                correct: 3,
+                explanation: "We want perfect weather variety but rarely get it!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "When do Cypriots start using air conditioning?",
+                options: ["Above 25°C", "Above 30°C", "May 1st", "When the neighbor does"],
+                correct: 2,
+                explanation: "May 1st - the official start of AC season!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "How do Cypriots predict the weather?",
+                options: ["Weather forecast", "Old sayings", "Knee pain", "All of the above"],
+                correct: 3,
+                explanation: "Traditional methods are often more trusted!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "What's the perfect beach weather?",
+                options: ["Sunny and hot", "Sunny with breeze", "Cloudy but warm", "Any day ending in 'y'"],
+                correct: 3,
+                explanation: "Every day is potential beach weather in Cyprus!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "How many umbrellas does a Cypriot household own?",
+                options: ["None", "One broken one", "Several broken ones", "They're decorative"],
+                correct: 2,
+                explanation: "We own umbrellas but never maintain them!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "What's the first sign of autumn in Cyprus?",
+                options: ["Cooler weather", "School starting", "Rain drops", "Air conditioning bills dropping"],
+                correct: 3,
+                explanation: "The electricity bill tells us autumn has arrived!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "How do Cypriots celebrate the first rain?",
+                options: ["Dancing", "Coffee celebrations", "Car washing", "All of the above"],
+                correct: 3,
+                explanation: "First rain is cause for multiple celebrations!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "What's considered 'bad weather' in Cyprus?",
+                options: ["Rain", "Clouds", "Wind", "Anything requiring a jacket"],
+                correct: 3,
+                explanation: "If you need a jacket, it's officially bad weather!"
+            },
+            {
+                category: "☀️ Weather & Seasons",
+                question: "When do Cypriots start complaining about heat?",
+                options: ["Never", "Above 35°C", "Above 40°C", "When tourists complain"],
+                correct: 3,
+                explanation: "We only complain when visitors make us aware!"
+            },
+
+            // More Family & Relationships
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "How many cousins does the average Cypriot have?",
+                options: ["5-10", "10-20", "20-50", "Lost count"],
+                correct: 3,
+                explanation: "Cousin counting became impossible generations ago!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "What's the most dangerous question at family gatherings?",
+                options: ["When will you marry?", "When will you have kids?", "Why are you still single?", "All equally dangerous"],
+                correct: 3,
+                explanation: "All these questions lead to interrogation!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "How do Cypriot mothers show love?",
+                options: ["Hugs", "Cooking", "Worrying", "All of the above"],
+                correct: 3,
+                explanation: "Cypriot mothers express love through all these methods!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "What's the family hierarchy in Cyprus?",
+                options: ["Parents first", "Elders first", "Γιαγιά rules all", "Children are kings"],
+                correct: 2,
+                explanation: "Γιαγιά is the ultimate authority in all matters!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "How long do Cypriot family disputes last?",
+                options: ["Days", "Weeks", "Months", "Generations"],
+                correct: 3,
+                explanation: "Some family feuds become legendary multi-generational sagas!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "What's the best way to meet your future spouse in Cyprus?",
+                options: ["Online dating", "Bars/clubs", "Through family", "At church"],
+                correct: 2,
+                explanation: "Family connections lead to the best introductions!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "How many people attend a Cypriot family dinner for 'just us'?",
+                options: ["4-6", "8-10", "12-15", "Half the village"],
+                correct: 3,
+                explanation: "'Just us' somehow includes everyone we know!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "What's the most effective form of communication in Cyprus?",
+                options: ["Phone", "Text", "Email", "Village network"],
+                correct: 3,
+                explanation: "The village network spreads news faster than internet!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "How do Cypriot children rebel?",
+                options: ["Staying out late", "Dating unsuitable people", "Moving abroad", "All of the above"],
+                correct: 3,
+                explanation: "Rebellion takes many forms in Cypriot families!"
+            },
+            {
+                category: "👨‍👩‍👧‍👦 Family & Relationships",
+                question: "What's considered a family emergency?",
+                options: ["Medical issues", "Financial problems", "Someone getting divorced", "All of the above"],
+                correct: 3,
+                explanation: "Any crisis becomes a full family mobilization!"
+            },
+
+            // Final Business & Work Questions
+            {
+                category: "💼 Business & Work",
+                question: "What's the most popular retirement plan in Cyprus?",
+                options: ["Government pension", "Private savings", "Family business", "Children support"],
+                correct: 3,
+                explanation: "Children are the traditional retirement plan!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "How do Cypriots handle work stress?",
+                options: ["Vacation", "Coffee breaks", "Family support", "All of the above"],
+                correct: 3,
+                explanation: "Multiple support systems help manage work stress!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "What's the most important factor in business success?",
+                options: ["Hard work", "Good connections", "Luck", "Family support"],
+                correct: 1,
+                explanation: "Connections open doors that talent alone cannot!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "How long do business lunches last?",
+                options: ["1 hour", "2 hours", "3 hours", "Until agreement is reached"],
+                correct: 3,
+                explanation: "Business lunches end when business is concluded!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "What's the most common career advice?",
+                options: ["Follow your passion", "Study hard", "Get connections", "Work in government"],
+                correct: 3,
+                explanation: "Government jobs are considered the most secure!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "How do Cypriots celebrate work achievements?",
+                options: ["Party", "Family dinner", "Drinks with colleagues", "All of the above"],
+                correct: 3,
+                explanation: "Success is celebrated with everyone important!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "What's the biggest workplace gossip topic?",
+                options: ["Salaries", "Relationships", "Promotions", "All equally popular"],
+                correct: 3,
+                explanation: "Workplace gossip covers all aspects of colleagues' lives!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "How do Cypriots handle workplace conflicts?",
+                options: ["Direct confrontation", "Mediation", "Family intervention", "Avoid and gossip"],
+                correct: 3,
+                explanation: "Avoidance and gossip are preferred conflict resolution!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "What's the most respected profession?",
+                options: ["Doctor", "Lawyer", "Teacher", "Government employee"],
+                correct: 0,
+                explanation: "Doctors hold the highest social status!"
+            },
+            {
+                category: "💼 Business & Work",
+                question: "How important is work-life balance?",
+                options: ["Not important", "Somewhat important", "Very important", "Family comes first"],
+                correct: 3,
+                explanation: "Family always takes priority over work demands!"
+            }
+        ];
+
+        // Quiz state
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answeredQuestions = 0;
+        let quizQuestions = [];
+        let testNumber = 1;
+        const QUESTIONS_PER_TEST = 10;
+
+        // DOM elements
+        const startScreen = document.getElementById('startScreen');
+        const quizContainer = document.getElementById('quizContainer');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const categoryBadge = document.getElementById('categoryBadge');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const totalAnswered = document.getElementById('totalAnswered');
+        const percentageDisplay = document.getElementById('percentageDisplay');
+
+        // Shuffle function
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Start quiz
+        function startQuiz() {
+            // Select 10 random questions for this test
+            const shuffledQuestions = shuffleArray([...quizData]);
+            quizQuestions = shuffledQuestions.slice(0, QUESTIONS_PER_TEST);
+            currentQuestionIndex = 0;
+            score = 0;
+            answeredQuestions = 0;
+            
+            startScreen.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            resultsScreen.classList.add('hidden');
+            
+            displayQuestion();
+        }
+
+        // Display current question
+        function displayQuestion() {
+            const question = quizQuestions[currentQuestionIndex];
+            
+            questionText.textContent = question.question;
+            categoryBadge.textContent = question.category;
+            
+            progressText.textContent = `Question ${currentQuestionIndex + 1} / ${QUESTIONS_PER_TEST}`;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / quizQuestions.length) * 100}%`;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            
+            // Create option buttons
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-hover w-full text-left p-4 bg-white/20 hover:bg-white/30 rounded-lg transition-all duration-300 text-white font-medium';
+                button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+                button.onclick = () => selectAnswer(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Handle answer selection
+        function selectAnswer(selectedIndex, buttonElement) {
+            const question = quizQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correct;
+            
+            // Disable all buttons
+            const allButtons = optionsContainer.querySelectorAll('button');
+            allButtons.forEach(btn => btn.onclick = null);
+            
+            // Show correct/incorrect styling
+            if (isCorrect) {
+                buttonElement.className = 'correct-answer w-full text-left p-4 rounded-lg text-white font-medium';
+                score++;
+            } else {
+                buttonElement.className = 'wrong-answer w-full text-left p-4 rounded-lg text-white font-medium';
+                // Highlight correct answer
+                allButtons[question.correct].className = 'correct-answer w-full text-left p-4 rounded-lg text-white font-medium';
+            }
+            
+            answeredQuestions++;
+            updateScore();
+            
+            // Move to next question after delay
+            setTimeout(() => {
+                if (currentQuestionIndex < quizQuestions.length - 1) {
+                    currentQuestionIndex++;
+                    displayQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2000);
+        }
+
+        // Update score display
+        function updateScore() {
+            scoreDisplay.textContent = score;
+            totalAnswered.textContent = answeredQuestions;
+            const percentage = Math.round((score / answeredQuestions) * 100);
+            percentageDisplay.textContent = `${percentage}%`;
+        }
+
+        // Show final results
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            const finalScore = document.getElementById('finalScore');
+            const finalTotal = document.getElementById('finalTotal');
+            const finalPercentage = document.getElementById('finalPercentage');
+            const resultMessage = document.getElementById('resultMessage');
+            const resultEmoji = document.getElementById('resultEmoji');
+            
+            finalScore.textContent = score;
+            finalTotal.textContent = quizQuestions.length;
+            
+            const percentage = Math.round((score / quizQuestions.length) * 100);
+            finalPercentage.textContent = `${percentage}%`;
+            
+            // Set result message and emoji based on score
+            if (percentage >= 90) {
+                resultMessage.textContent = "Πολύ καλά! True Cypriot!";
+                resultEmoji.textContent = "🏆";
+            } else if (percentage >= 75) {
+                resultMessage.textContent = "Εύγε! Excellent knowledge!";
+                resultEmoji.textContent = "🎉";
+            } else if (percentage >= 60) {
+                resultMessage.textContent = "Καλά! Good effort!";
+                resultEmoji.textContent = "👏";
+            } else if (percentage >= 40) {
+                resultMessage.textContent = "Έτσι κι έτσι... Need more coffee time!";
+                resultEmoji.textContent = "☕";
+            } else {
+                resultMessage.textContent = "Άι σιγά... Time to visit Cyprus more!";
+                resultEmoji.textContent = "😅";
+            }
+        }
+
+        // Share results
+        function shareResults() {
+            const percentage = Math.round((score / quizQuestions.length) * 100);
+            const text = `I scored ${percentage}% on the Ultimate Greek Cypriot Quiz! 🇨🇾 How well do you know Cyprus? Take the quiz and challenge your friends!`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Ultimate Greek Cypriot Quiz Results',
+                    text: text,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback - copy to clipboard
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Results copied to clipboard! Share with your friends!');
+                });
+            }
+        }
+
+        // Event listeners
+        document.getElementById('startQuiz').onclick = startQuiz;
+        document.getElementById('takeAnotherTest').onclick = () => {
+            testNumber++;
+            startQuiz(); // Start another test with 10 new random questions
+        };
+        document.getElementById('restartQuiz').onclick = () => {
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        };
+        document.getElementById('shareResults').onclick = shareResults;
+
+        // Initialize
+        shuffleArray(quizData);
+    </script>
+</body>
+</html>
